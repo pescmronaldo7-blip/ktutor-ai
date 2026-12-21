@@ -6,14 +6,13 @@
   <meta name="theme-color" content="#0f172a" />
   <title>K-Tutor AI</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/4712/4712035.png" />
   <style>
     :root {
       --bg: #0f172a;
       --surface: #1e293b;
       --surface-light: #334155;
       --primary: #3b82f6;
-      --primary-hover: #2563eb;
+      --danger: #ef4444;
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --border: #334155;
@@ -37,7 +36,6 @@
       overflow: hidden;
     }
 
-    /* Header */
     header {
       background: var(--surface);
       padding: 12px 16px;
@@ -73,7 +71,6 @@
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.2s;
     }
 
     .lang-btn.active {
@@ -88,14 +85,18 @@
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    /* Mode Selector Bar */
+    .icon-btn.active-toggle {
+      background: var(--primary);
+      color: #fff;
+    }
+
     .mode-bar {
       display: flex;
       gap: 8px;
@@ -116,7 +117,6 @@
       font-size: 0.82rem;
       white-space: nowrap;
       cursor: pointer;
-      transition: 0.2s;
     }
 
     .mode-chip.active {
@@ -126,7 +126,6 @@
       font-weight: 600;
     }
 
-    /* Chat Area */
     #chat-box {
       flex: 1;
       overflow-y: auto;
@@ -134,14 +133,17 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
     }
 
     .msg {
-      max-width: 88%;
+      max-width: 86%;
       padding: 12px 15px;
       border-radius: 16px;
-      line-height: 1.6;
-      font-size: 0.95rem;
+      line-height: 1.65;
+      font-size: 0.96rem;
       word-wrap: break-word;
       white-space: pre-wrap;
     }
@@ -172,19 +174,21 @@
       background: var(--surface-light);
       border: none;
       color: var(--text-muted);
-      padding: 4px 9px;
+      padding: 5px 10px;
       border-radius: 6px;
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       cursor: pointer;
     }
 
-    .mini-btn:active { color: #fff; }
-
-    /* Input Area */
-    .input-area {
+    .input-wrap {
       background: var(--surface);
       padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
       border-top: 1px solid var(--border);
+    }
+
+    .input-area {
+      max-width: 900px;
+      margin: 0 auto;
       display: flex;
       gap: 8px;
       align-items: flex-end;
@@ -206,24 +210,49 @@
 
     textarea:focus { border-color: var(--primary); }
 
+    .mic-btn {
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mic-btn.recording {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+
     #send-btn {
       background: var(--primary);
       border: none;
       color: #fff;
       height: 44px;
-      padding: 0 18px;
+      padding: 0 16px;
       border-radius: 14px;
       font-weight: 600;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
-    #send-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+    #send-btn:disabled { opacity: 0.5; }
 
-    /* Settings Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -234,7 +263,6 @@
       padding: 20px;
       z-index: 100;
     }
-
     .modal-backdrop.open { display: flex; }
 
     .modal {
@@ -245,10 +273,8 @@
       width: 100%;
       max-width: 400px;
     }
-
-    .modal h3 { margin-bottom: 10px; font-size: 1.1rem; }
+    .modal h3 { margin-bottom: 10px; }
     .modal p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5; }
-
     .modal input {
       width: 100%;
       padding: 12px;
@@ -257,38 +283,14 @@
       background: var(--bg);
       color: var(--text);
       margin-bottom: 14px;
-      font-size: 0.9rem;
     }
-
-    .modal-btns {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    .btn-secondary {
-      background: var(--surface-light);
-      color: var(--text);
-      border: none;
-      padding: 10px 16px;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .modal-btns { display: flex; justify-content: flex-end; gap: 8px; }
+    .btn-secondary { background: var(--surface-light); color: var(--text); border: none; padding: 10px 16px; border-radius: 10px; }
+    .btn-primary { background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 600; }
   </style>
 </head>
 <body>
 
-  <!-- Top Header -->
   <header>
     <div class="brand">🇰🇷 K-Tutor</div>
     <div class="lang-switcher">
@@ -297,33 +299,33 @@
       <button class="lang-btn" data-lang="en">ENG</button>
     </div>
     <div style="display:flex; gap:6px;">
+      <button class="icon-btn active-toggle" id="autospeak-btn" title="Auto Voice Reply">🔊</button>
       <button class="icon-btn" id="clear-btn" title="Clear Chat">🗑️</button>
       <button class="icon-btn" id="settings-btn" title="API Settings">⚙️</button>
     </div>
   </header>
 
-  <!-- Study Modes -->
-  <div class="mode-bar" id="mode-bar">
-    <button class="mode-chip active" data-mode="translate" id="m-translate">🔄 စကားပြန်</button>
+  <div class="mode-bar">
+    <button class="mode-chip active" data-mode="chat" id="m-chat">💬 စကားပြောမေးမယ်</button>
+    <button class="mode-chip" data-mode="translate" id="m-translate">🔄 စကားပြန်</button>
     <button class="mode-chip" data-mode="vocab" id="m-vocab">📚 ဝေါဟာရ / TOPIK</button>
     <button class="mode-chip" data-mode="grammar" id="m-grammar">✍️ သဒ္ဒါပြင်ဆင်ချက်</button>
-    <button class="mode-chip" data-mode="chat" id="m-chat">💬 စကားပြောလေ့ကျင့်</button>
   </div>
 
-  <!-- Chat Messages -->
   <div id="chat-box"></div>
 
-  <!-- Input Area -->
-  <div class="input-area">
-    <textarea id="prompt-input" rows="1" placeholder="မေးချင်တာ ရိုက်ထည့်ပါ..."></textarea>
-    <button id="send-btn">ပို့မည်</button>
+  <div class="input-wrap">
+    <div class="input-area">
+      <button class="mic-btn" id="mic-btn" title="အသံဖြင့်ပြောမည်">🎤</button>
+      <textarea id="prompt-input" rows="1" placeholder="🎤 နှိပ်ပြီး စကားပြောပါ သို့မဟုတ် စာရိုက်ပါ..."></textarea>
+      <button id="send-btn">ပို့မည်</button>
+    </div>
   </div>
 
-  <!-- API Key Settings Modal -->
   <div class="modal-backdrop" id="settings-modal">
     <div class="modal">
-      <h3 id="modal-title">Google Gemini API Key</h3>
-      <p id="modal-desc">Google AI Studio မှ ရရှိသော Gemini API Key ကို ထည့်သွင်းပါ။ ဖုန်းထဲတွင်သာ လုံခြုံစွာ သိမ်းဆည်းထားပါမည်။</p>
+      <h3>Google Gemini API Key</h3>
+      <p>Google AI Studio မှ ရရှိသော Gemini API Key ကို ထည့်သွင်းပါ။</p>
       <input type="password" id="api-key-input" placeholder="AIzaSy..." />
       <div class="modal-btns">
         <button class="btn-secondary" id="close-modal">ပိတ်မည်</button>
@@ -333,73 +335,78 @@
   </div>
 
   <script>
-    // Register Service Worker for PWA
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 
-    // UI Translations
     const i18n = {
       my: {
         modes: {
+          chat: "💬 စကားပြောမေးမယ်",
           translate: "🔄 စကားပြန်",
           vocab: "📚 ဝေါဟာရ / TOPIK",
-          grammar: "✍️ သဒ္ဒါပြင်ဆင်ချက်",
-          chat: "💬 စကားပြောလေ့ကျင့်"
+          grammar: "✍️ သဒ္ဒါပြင်ဆင်ချက်"
         },
-        placeholder: "မြန်မာ / English / 한국어 ရိုက်ထည့်ပါ...",
+        placeholder: "🎤 မိုက်နှိပ်ပြီး မြန်မာ/한국어 ပြောမေးပါ...",
         send: "ပို့မည်",
-        welcome: "မင်္ဂလာပါ! ကိုရီးယားဘာသာစကား လေ့လာဖို့ အဆင်သင့်ပါပဲ။ အပေါ်က Mode ကို ရွေးပြီး စတင်မေးမြန်းနိုင်ပါတယ်။ (ပထမဆုံးအကြိမ်ဆိုရင် ညာဘက်အပေါ်ထောင့် ⚙️ မှာ Gemini API Key အရင်ထည့်ပေးပါ)",
-        noKey: "⚠️ ကျေးဇူးပြု၍ ညာဘက်အပေါ်ထောင့် ⚙️ ခလုတ်ကို နှိပ်ပြီး Google Gemini API Key အရင်ထည့်ပေးပါ။",
-        langInstruction: "Explain and respond primarily in clear, natural Burmese (Myanmar language), alongside Korean text."
+        welcome: "မင်္ဂလာပါ! အောက်က 🎤 ခလုတ်ကို နှိပ်ပြီး မြန်မာလိုပဲဖြစ်ဖြစ်၊ ကိုရီးယားလိုပဲဖြစ်ဖြစ် စကားပြောမေးနိုင်ပါပြီ။ (အပေါ်က ဘာသာစကားခလုတ်မှာ 'မြန်မာ' ရွေးထားရင် မြန်မာအသံဖမ်းပေးပြီး '한국어' ရွေးထားရင် ကိုရီးယားအသံ ဖမ်းပေးပါမယ်)",
+        noKey: "⚠️ ညာဘက်အပေါ်ထောင့် ⚙️ ခလုတ်ကို နှိပ်ပြီး Google Gemini API Key အရင်ထည့်ပေးပါ။",
+        speechLang: "my-MM",
+        langInstruction: "Always answer clearly in BOTH Korean (한국어) first and then Burmese (မြန်မာဘာသာ) explanation below so the user can learn both."
       },
       ko: {
         modes: {
+          chat: "💬 자유 대화 / 질문",
           translate: "🔄 번역기",
           vocab: "📚 어휘 / TOPIK",
-          grammar: "✍️ 문법 교정",
-          chat: "💬 회화 연습"
+          grammar: "✍️ 문법 교정"
         },
-        placeholder: "한국어, 영어, 미얀마어로 입력하세요...",
+        placeholder: "🎤 마이크를 누르고 한국어로 말씀하세요...",
         send: "전송",
-        welcome: "안녕하세요! 한국어 공부를 도와드릴 준비가 되었습니다. 위에서 모드를 선택하고 질문을 입력해 주세요. (처음 사용 시 우측 상단 ⚙️에서 Gemini API Key를 입력해 주세요)",
-        noKey: "⚠️ 먼저 우측 상단 ⚙️ 버튼을 눌러 Google Gemini API Key를 입력해 주세요.",
-        langInstruction: "Respond and explain entirely in natural Korean."
+        welcome: "안녕하세요! 아래 🎤 버튼을 누르고 한국어나 미얀마어로 편하게 질문해 주세요.",
+        noKey: "⚠️ 먼저 우측 상단 ⚙️ 버튼을 눌러 Gemini API Key를 입력해 주세요.",
+        speechLang: "ko-KR",
+        langInstruction: "Answer primarily in natural Korean (한국어), followed by a helpful Burmese (မြန်မာဘာသာ) translation so the user understands everything."
       },
       en: {
         modes: {
+          chat: "💬 Ask & Chat",
           translate: "🔄 Translator",
           vocab: "📚 Vocab / TOPIK",
-          grammar: "✍️ Grammar Check",
-          chat: "💬 Roleplay Chat"
+          grammar: "✍️ Grammar Check"
         },
-        placeholder: "Type in English, Korean, or Myanmar...",
+        placeholder: "Tap 🎤 to speak or type here...",
         send: "Send",
-        welcome: "Hello! Ready to help you study Korean. Select a mode above and type your message. (Tap ⚙️ at top right to set your Gemini API Key first)",
-        noKey: "⚠️ Please tap the ⚙️ icon at the top right and enter your Google Gemini API Key first.",
-        langInstruction: "Explain and respond clearly in English alongside Korean text."
+        welcome: "Hello! Tap 🎤 below to speak and ask any question in Korean, Burmese, or English.",
+        noKey: "⚠️ Please tap ⚙️ at top right and enter your Gemini API Key first.",
+        speechLang: "en-US",
+        langInstruction: "Answer clearly in Korean (한국어) with English and Burmese explanations."
       }
     };
 
     let currentLang = localStorage.getItem('ktutor_lang') || 'my';
-    let currentMode = 'translate';
+    let currentMode = 'chat';
     let apiKey = localStorage.getItem('ktutor_api_key') || '';
+    let autoSpeak = true;
 
     const chatBox = document.getElementById('chat-box');
     const promptInput = document.getElementById('prompt-input');
     const sendBtn = document.getElementById('send-btn');
+    const micBtn = document.getElementById('mic-btn');
+    const autoSpeakBtn = document.getElementById('autospeak-btn');
 
     function updateUI() {
       const t = i18n[currentLang];
       document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.lang === currentLang);
       });
+      document.getElementById('m-chat').textContent = t.modes.chat;
       document.getElementById('m-translate').textContent = t.modes.translate;
       document.getElementById('m-vocab').textContent = t.modes.vocab;
       document.getElementById('m-grammar').textContent = t.modes.grammar;
-      document.getElementById('m-chat').textContent = t.modes.chat;
       promptInput.placeholder = t.placeholder;
       sendBtn.textContent = t.send;
+      if (recognition) recognition.lang = t.speechLang;
     }
 
     function addMessage(text, sender) {
@@ -436,9 +443,11 @@
     }
 
     function speakKorean(fullText) {
+      if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
       const koreanMatches = fullText.match(/[\uAC00-\uD7AF\s.,?!0-9]+/g);
-      const textToSpeak = koreanMatches ? koreanMatches.join(' ').trim() : fullText;
+      const textToSpeak = koreanMatches ? koreanMatches.join(' ').trim() : '';
+      if (!textToSpeak) return;
       const utterance = new SpeechSynthesisUtterance(textToSpeak);
       utterance.lang = 'ko-KR';
       utterance.rate = 0.92;
@@ -448,16 +457,16 @@
     function getSystemPrompt() {
       const langRule = i18n[currentLang].langInstruction;
       const modePrompts = {
-        translate: `You are an expert Korean-English-Myanmar translator. Translate the user's input accurately into Korean, providing: 1) Polite form (존댓말), 2) Casual form (반말), 3) Pronunciation guide, and 4) Meaning in English & Myanmar. ${langRule}`,
-        vocab: `You are a TOPIK Korean vocabulary tutor. Explain the given word or topic with: 1) Meaning (Korean, English, Myanmar), 2) 2 practical example sentences with translations, 3) Synonyms (유의어) and Antonyms (반의어). ${langRule}`,
-        grammar: `You are a Korean grammar teacher. Check the user's Korean sentence. Point out any errors, provide the natural corrected Korean sentence, and clearly explain the grammar rule and why it was corrected. ${langRule}`,
-        chat: `You are a friendly Korean conversation partner. Reply naturally in Korean first (matching intermediate TOPIK 3-4 level), then provide a brief translation/explanation below so the user can learn new expressions. ${langRule}`
+        chat: `You are a friendly bilingual Korean-Burmese AI tutor. Answer the user's question directly and naturally. Provide the Korean response first, followed by the Burmese translation/explanation. ${langRule}`,
+        translate: `You are an expert Korean-Burmese-English translator. Translate the user's input accurately into natural Korean (polite 존댓말 & casual 반말) and Burmese. ${langRule}`,
+        vocab: `You are a TOPIK Korean vocabulary tutor. Explain the word/topic with meanings in Korean & Burmese, 2 example sentences, and synonyms. ${langRule}`,
+        grammar: `You are a Korean grammar teacher. Correct the user's Korean sentence and explain the grammar rule clearly in Korean & Burmese. ${langRule}`
       };
       return modePrompts[currentMode];
     }
 
-    async function sendMessage() {
-      const text = promptInput.value.trim();
+    async function sendMessage(overrideText) {
+      const text = (overrideText || promptInput.value).trim();
       if (!text) return;
 
       if (!apiKey) {
@@ -499,6 +508,7 @@
 
         const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response.';
         addMessage(reply, 'ai');
+        if (autoSpeak) speakKorean(reply);
       } catch (err) {
         loadingMsg.remove();
         addMessage(`❌ Error: ${err.message}`, 'ai');
@@ -507,7 +517,68 @@
       }
     }
 
-    // Event Listeners
+    // Voice Input (Speech-to-Text)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.lang = i18n[currentLang].speechLang;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        micBtn.classList.add('recording');
+        promptInput.placeholder = '🎙️ နားထောင်နေပါသည်... ပြောပါ';
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        promptInput.value = transcript;
+        if (event.results[0].isFinal) {
+          sendMessage(transcript);
+        }
+      };
+
+      recognition.onerror = (e) => {
+        isRecording = false;
+        micBtn.classList.remove('recording');
+        updateUI();
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        micBtn.classList.remove('recording');
+        updateUI();
+      };
+    }
+
+    micBtn.onclick = () => {
+      if (!recognition) {
+        alert('ဤ Browser တွင် အသံဖမ်းစနစ် မရပါ (Chrome သို့မဟုတ် Safari ဖြင့် ဖွင့်ပါ)');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      if (isRecording) {
+        recognition.stop();
+      } else {
+        recognition.lang = i18n[currentLang].speechLang;
+        recognition.start();
+      }
+    };
+
+    autoSpeakBtn.onclick = () => {
+      autoSpeak = !autoSpeak;
+      autoSpeakBtn.classList.toggle('active-toggle', autoSpeak);
+      autoSpeakBtn.textContent = autoSpeak ? '🔊' : '🔇';
+      if (!autoSpeak) window.speechSynthesis.cancel();
+    };
+
     document.querySelectorAll('.lang-btn').forEach(btn => {
       btn.onclick = () => {
         currentLang = btn.dataset.lang;
@@ -536,14 +607,13 @@
       }
     });
 
-    sendBtn.onclick = sendMessage;
+    sendBtn.onclick = () => sendMessage();
 
     document.getElementById('clear-btn').onclick = () => {
       chatBox.innerHTML = '';
       addMessage(i18n[currentLang].welcome, 'ai');
     };
 
-    // Modal Controls
     const modal = document.getElementById('settings-modal');
     const apiInput = document.getElementById('api-key-input');
     document.getElementById('settings-btn').onclick = () => {
@@ -558,7 +628,6 @@
       addMessage('✅ API Key saved!', 'ai');
     };
 
-    // Init
     updateUI();
     addMessage(i18n[currentLang].welcome, 'ai');
   </script>
