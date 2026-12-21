@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>K-Tutor AI</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/4712/4712035.png" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --user-bubble: #2563eb;
+      --ai-bubble: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Myanmar", "Noto Sans KR", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lang-switcher {
+      display: flex;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .icon-btn {
+      background: var(--surface-light);
+      border: none;
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Mode Selector Bar */
+    .mode-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .mode-bar::-webkit-scrollbar { display: none; }
+
+    .mode-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 13px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .mode-chip.active {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: var(--primary);
+      color: #93c5fd;
+      font-weight: 600;
+    }
+
+    /* Chat Area */
+    #chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .msg {
+      max-width: 88%;
+      padding: 12px 15px;
+      border-radius: 16px;
+      line-height: 1.6;
+      font-size: 0.95rem;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bubble);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--ai-bubble);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-actions {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      gap: 10px;
+    }
+
+    .mini-btn {
+      background: var(--surface-light);
+      border: none;
+      color: var(--text-muted);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .mini-btn:active { color: #fff; }
+
+    /* Input Area */
+    .input-area {
+      background: var(--surface);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    textarea {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      resize: none;
+      max-height: 120px;
+      outline: none;
+      line-height: 1.4;
+    }
+
+    textarea:focus { border-color: var(--primary); }
+
+    #send-btn {
+      background: var(--primary);
+      border: none;
+      color: #fff;
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    #send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .modal h3 { margin-bottom: 10px; font-size: 1.1rem; }
+    .modal p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5; }
+
+    .modal input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+
+    .modal-btns {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      background: var(--surface-light);
+      color: var(--text);
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="brand">🇰🇷 K-Tutor</div>
+    <div class="lang-switcher">
+      <button class="lang-btn active" data-lang="my">မြန်မာ</button>
+      <button class="lang-btn" data-lang="ko">한국어</button>
+      <button class="lang-btn" data-lang="en">ENG</button>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button class="icon-btn" id="clear-btn" title="Clear Chat">🗑️</button>
+      <button class="icon-btn" id="settings-btn" title="API Settings">⚙️</button>
+    </div>
+  </header>
+
+  <!-- Study Modes -->
+  <div class="mode-bar" id="mode-bar">
+    <button class="mode-chip active" data-mode="translate" id="m-translate">🔄 စကားပြန်</button>
+    <button class="mode-chip" data-mode="vocab" id="m-vocab">📚 ဝေါဟာရ / TOPIK</button>
+    <button class="mode-chip" data-mode="grammar" id="m-grammar">✍️ သဒ္ဒါပြင်ဆင်ချက်</button>
+    <button class="mode-chip" data-mode="chat" id="m-chat">💬 စကားပြောလေ့ကျင့်</button>
+  </div>
+
+  <!-- Chat Messages -->
+  <div id="chat-box"></div>
+
+  <!-- Input Area -->
+  <div class="input-area">
+    <textarea id="prompt-input" rows="1" placeholder="မေးချင်တာ ရိုက်ထည့်ပါ..."></textarea>
+    <button id="send-btn">ပို့မည်</button>
+  </div>
+
+  <!-- API Key Settings Modal -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal">
+      <h3 id="modal-title">Google Gemini API Key</h3>
+      <p id="modal-desc">Google AI Studio မှ ရရှိသော Gemini API Key ကို ထည့်သွင်းပါ။ ဖုန်းထဲတွင်သာ လုံခြုံစွာ သိမ်းဆည်းထားပါမည်။</p>
+      <input type="password" id="api-key-input" placeholder="AIzaSy..." />
+      <div class="modal-btns">
+        <button class="btn-secondary" id="close-modal">ပိတ်မည်</button>
+        <button class="btn-primary" id="save-key">သိမ်းမည်</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Register Service Worker for PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    // UI Translations
+    const i18n = {
+      my: {
+        modes: {
+          translate: "🔄 စကားပြန်",
+          vocab: "📚 ဝေါဟာရ / TOPIK",
+          grammar: "✍️ သဒ္ဒါပြင်ဆင်ချက်",
+          chat: "💬 စကားပြောလေ့ကျင့်"
+        },
+        placeholder: "မြန်မာ / English / 한국어 ရိုက်ထည့်ပါ...",
+        send: "ပို့မည်",
+        welcome: "မင်္ဂလာပါ! ကိုရီးယားဘာသာစကား လေ့လာဖို့ အဆင်သင့်ပါပဲ။ အပေါ်က Mode ကို ရွေးပြီး စတင်မေးမြန်းနိုင်ပါတယ်။ (ပထမဆုံးအကြိမ်ဆိုရင် ညာဘက်အပေါ်ထောင့် ⚙️ မှာ Gemini API Key အရင်ထည့်ပေးပါ)",
+        noKey: "⚠️ ကျေးဇူးပြု၍ ညာဘက်အပေါ်ထောင့် ⚙️ ခလုတ်ကို နှိပ်ပြီး Google Gemini API Key အရင်ထည့်ပေးပါ။",
+        langInstruction: "Explain and respond primarily in clear, natural Burmese (Myanmar language), alongside Korean text."
+      },
+      ko: {
+        modes: {
+          translate: "🔄 번역기",
+          vocab: "📚 어휘 / TOPIK",
+          grammar: "✍️ 문법 교정",
+          chat: "💬 회화 연습"
+        },
+        placeholder: "한국어, 영어, 미얀마어로 입력하세요...",
+        send: "전송",
+        welcome: "안녕하세요! 한국어 공부를 도와드릴 준비가 되었습니다. 위에서 모드를 선택하고 질문을 입력해 주세요. (처음 사용 시 우측 상단 ⚙️에서 Gemini API Key를 입력해 주세요)",
+        noKey: "⚠️ 먼저 우측 상단 ⚙️ 버튼을 눌러 Google Gemini API Key를 입력해 주세요.",
+        langInstruction: "Respond and explain entirely in natural Korean."
+      },
+      en: {
+        modes: {
+          translate: "🔄 Translator",
+          vocab: "📚 Vocab / TOPIK",
+          grammar: "✍️ Grammar Check",
+          chat: "💬 Roleplay Chat"
+        },
+        placeholder: "Type in English, Korean, or Myanmar...",
+        send: "Send",
+        welcome: "Hello! Ready to help you study Korean. Select a mode above and type your message. (Tap ⚙️ at top right to set your Gemini API Key first)",
+        noKey: "⚠️ Please tap the ⚙️ icon at the top right and enter your Google Gemini API Key first.",
+        langInstruction: "Explain and respond clearly in English alongside Korean text."
+      }
+    };
+
+    let currentLang = localStorage.getItem('ktutor_lang') || 'my';
+    let currentMode = 'translate';
+    let apiKey = localStorage.getItem('ktutor_api_key') || '';
+
+    const chatBox = document.getElementById('chat-box');
+    const promptInput = document.getElementById('prompt-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    function updateUI() {
+      const t = i18n[currentLang];
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      });
+      document.getElementById('m-translate').textContent = t.modes.translate;
+      document.getElementById('m-vocab').textContent = t.modes.vocab;
+      document.getElementById('m-grammar').textContent = t.modes.grammar;
+      document.getElementById('m-chat').textContent = t.modes.chat;
+      promptInput.placeholder = t.placeholder;
+      sendBtn.textContent = t.send;
+    }
+
+    function addMessage(text, sender) {
+      const div = document.createElement('div');
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+
+      if (sender === 'ai') {
+        const actions = document.createElement('div');
+        actions.className = 'msg-actions';
+
+        const speakBtn = document.createElement('button');
+        speakBtn.className = 'mini-btn';
+        speakBtn.textContent = '🔊 한국어 듣기';
+        speakBtn.onclick = () => speakKorean(text);
+
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'mini-btn';
+        copyBtn.textContent = '📋 Copy';
+        copyBtn.onclick = () => {
+          navigator.clipboard.writeText(text);
+          copyBtn.textContent = '✅ Copied';
+          setTimeout(() => copyBtn.textContent = '📋 Copy', 1500);
+        };
+
+        actions.appendChild(speakBtn);
+        actions.appendChild(copyBtn);
+        div.appendChild(actions);
+      }
+
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    function speakKorean(fullText) {
+      window.speechSynthesis.cancel();
+      const koreanMatches = fullText.match(/[\uAC00-\uD7AF\s.,?!0-9]+/g);
+      const textToSpeak = koreanMatches ? koreanMatches.join(' ').trim() : fullText;
+      const utterance = new SpeechSynthesisUtterance(textToSpeak);
+      utterance.lang = 'ko-KR';
+      utterance.rate = 0.92;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function getSystemPrompt() {
+      const langRule = i18n[currentLang].langInstruction;
+      const modePrompts = {
+        translate: `You are an expert Korean-English-Myanmar translator. Translate the user's input accurately into Korean, providing: 1) Polite form (존댓말), 2) Casual form (반말), 3) Pronunciation guide, and 4) Meaning in English & Myanmar. ${langRule}`,
+        vocab: `You are a TOPIK Korean vocabulary tutor. Explain the given word or topic with: 1) Meaning (Korean, English, Myanmar), 2) 2 practical example sentences with translations, 3) Synonyms (유의어) and Antonyms (반의어). ${langRule}`,
+        grammar: `You are a Korean grammar teacher. Check the user's Korean sentence. Point out any errors, provide the natural corrected Korean sentence, and clearly explain the grammar rule and why it was corrected. ${langRule}`,
+        chat: `You are a friendly Korean conversation partner. Reply naturally in Korean first (matching intermediate TOPIK 3-4 level), then provide a brief translation/explanation below so the user can learn new expressions. ${langRule}`
+      };
+      return modePrompts[currentMode];
+    }
+
+    async function sendMessage() {
+      const text = promptInput.value.trim();
+      if (!text) return;
+
+      if (!apiKey) {
+        addMessage(i18n[currentLang].noKey, 'ai');
+        document.getElementById('settings-modal').classList.add('open');
+        return;
+      }
+
+      addMessage(text, 'user');
+      promptInput.value = '';
+      promptInput.style.height = 'auto';
+      sendBtn.disabled = true;
+
+      const loadingMsg = addMessage('⏳ ...', 'ai');
+
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: getSystemPrompt() }]
+              },
+              contents: [
+                { role: 'user', parts: [{ text }] }
+              ]
+            })
+          }
+        );
+
+        const data = await response.json();
+        loadingMsg.remove();
+
+        if (!response.ok) {
+          throw new Error(data.error?.message || 'API Error');
+        }
+
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response.';
+        addMessage(reply, 'ai');
+      } catch (err) {
+        loadingMsg.remove();
+        addMessage(`❌ Error: ${err.message}`, 'ai');
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.onclick = () => {
+        currentLang = btn.dataset.lang;
+        localStorage.setItem('ktutor_lang', currentLang);
+        updateUI();
+      };
+    });
+
+    document.querySelectorAll('.mode-chip').forEach(chip => {
+      chip.onclick = () => {
+        document.querySelectorAll('.mode-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentMode = chip.dataset.mode;
+      };
+    });
+
+    promptInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    });
+
+    promptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    sendBtn.onclick = sendMessage;
+
+    document.getElementById('clear-btn').onclick = () => {
+      chatBox.innerHTML = '';
+      addMessage(i18n[currentLang].welcome, 'ai');
+    };
+
+    // Modal Controls
+    const modal = document.getElementById('settings-modal');
+    const apiInput = document.getElementById('api-key-input');
+    document.getElementById('settings-btn').onclick = () => {
+      apiInput.value = apiKey;
+      modal.classList.add('open');
+    };
+    document.getElementById('close-modal').onclick = () => modal.classList.remove('open');
+    document.getElementById('save-key').onclick = () => {
+      apiKey = apiInput.value.trim();
+      localStorage.setItem('ktutor_api_key', apiKey);
+      modal.classList.remove('open');
+      addMessage('✅ API Key saved!', 'ai');
+    };
+
+    // Init
+    updateUI();
+    addMessage(i18n[currentLang].welcome, 'ai');
+  </script>
+</body>
+</html>
